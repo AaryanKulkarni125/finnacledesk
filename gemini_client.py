@@ -49,4 +49,49 @@ def call_gemini(message_text: str, system_instruction: str) -> dict:
       usage_metadata (prompt_token_count, candidates_token_count, total_token_count);
     - duration: the seconds the call took, including any retries.
     """
-    raise NotImplementedError("Module 1: fill in call_gemini()")
+    # Step 1: Start the duration timer
+    start_time = time.time()
+    
+    # Step 2: Define an inner function with the retry decorator
+    @retry(stop=stop_after_attempt(3), wait=wait_exponential(multiplier=1, min=1, max=4))
+    def _make_call():
+        # Step 3: Create the Gemini client (key read from environment, never stored)
+        client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+        
+        # Step 4: Call generate_content with the model, message, and system instruction
+        response = client.models.generate_content(
+            model=MODEL_NAME,
+            contents=message_text,
+            config=types.GenerateContentConfig(system_instruction=system_instruction)
+        )
+        return response
+    
+    # Step 5: Call the inner function with error handling
+    try:
+        response = _make_call()
+    except Exception as e:
+        # Step 7: Stop the timer even on failure
+        duration = time.time() - start_time
+        # If all 3 attempts failed, raise our custom error
+        raise GeminiAPIError("Gemini API unavailable after 3 attempts") from e
+    
+    # Step 6: Extract the text and token counts from the response
+    reply_text = response.text if response.text else ""
+    
+    input_tokens = response.usage_metadata.prompt_token_count
+    output_tokens = response.usage_metadata.candidates_token_count
+    total_tokens = response.usage_metadata.total_token_count
+    
+    # Step 7: Stop the duration timer
+    duration = time.time() - start_time
+    
+    # Step 8: Return the result dict
+    return {
+        "reply": reply_text,
+        "usage_metadata": {
+            "input_tokens": input_tokens,
+            "output_tokens": output_tokens,
+            "total_tokens": total_tokens
+        },
+        "duration": duration
+    }
