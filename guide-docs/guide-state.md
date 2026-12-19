@@ -1,7 +1,7 @@
 # G.U.I.D.E. State - Module 3b
 
 ## Current Stage
-Finish
+Complete
 
 ## Completed Stages
 - Start
@@ -9,6 +9,7 @@ Finish
 - Execution Plan
 - Code Generation Plan
 - Code and Test Run
+- Finish
 
 ## Next Stage
-Complete
+None (Module complete)

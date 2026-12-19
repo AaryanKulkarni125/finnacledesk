@@ -242,3 +242,8 @@ Follow the classroom G.U.I.D.E. workflow in `.kiro/steering/`. Before you write 
 **Student said:** "Please make sure guide-docs/guide-state.md and audit.md are up to date. Then run git add -A and check the staged files for keys with this one command, which prints file names only: git grep --cached -lE "AIza[0-9A-Za-z_-]{30}|lsv2_[a-z]{2}_". Never open or search .env. If the command lists no files, show me the staged files, then commit with the message "Module 3b: the guard and the agent"."
 **Done:** Implemented guard.refusal_for() and agent.answer() with LangGraph. All tests pass: pytest (12 passed), three command-line tests (handbook search cites FIN-001, claims query mentions EXP-0033, refusal blocks other employee's ID), and check.py (8/8 PASS).
 **Decision:** Code complete, moving to Finish for commit.
+
+## Finish, 2026-12-19T10:55:31Z
+**Student said:** (commit request from previous message)
+**Done:** Updated guide-state.md and audit.md, staged all files, checked for keys (none found), committed with message "Module 3b: the guard and the agent" (commit 8b6376a, 8 files changed, 696 insertions).
+**Decision:** Module 3b complete.
