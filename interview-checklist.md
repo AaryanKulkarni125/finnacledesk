@@ -35,11 +35,18 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
-1.
-2.
-3.
-4.
-5.
-6.
-7.
-8.
+1. **Architecture:** The chat page (at `ui/index.html`) sends messages to the server (`main.py` on port 8000), which calls `handle()` in `handler.py`. The handler calls `call_gemini()` in `gemini_client.py` to ask Gemini, then returns the reply with token counts and timing to show in the UI. I built the Gemini call; the desk structure around it was given. This separation means the AI call can be tested independently and swapped later (for example, to a different model) without touching the server or UI.
+
+2. (Module 2 will fill this in)
+
+3. (Modules 3a, 3b, 4, 5 will fill this in)
+
+4. **API failures and retries:** When Gemini returns an error (like 503 "overloaded"), `call_gemini()` retries up to 3 times with exponential backoff: 1 second, then 2 seconds, then 4 seconds between attempts. After 3 failures it raises `GeminiAPIError`, which `handler.py` catches and turns into the friendly message "I apologize, but I'm having trouble connecting right now." I verified this works by running the unit test `test_it_gives_up_after_three_attempts`, which confirms exactly 3 calls are made before the error is raised. The retry logic uses tenacity's `@retry(stop=stop_after_attempt(3), wait=wait_exponential(multiplier=1, min=1, max=4))`.
+
+5. **Data sent to the model:** The model receives only the employee's question text and a system instruction that says "You are FinnacleDesk" (defined in `handler.py`). The API key is read from `.env` (never hardcoded), and I confirmed no keys are in the committed files with `git grep --cached -lE "AIza[0-9A-Za-z_-]{30}|lsv2_[a-z]{2}_"` which found nothing. The employee ID comes from the UI's dropdown, not from the message text, so a user can't impersonate someone by typing their ID in the chat.
+
+6. **Data structures:** The retry mechanism uses exponential backoff (a wait that doubles each time: 1s, 2s, 4s), which gives a busy service time to recover instead of hammering it at the same rate. This is in the `@retry` decorator in `gemini_client.py` at line 54. See the data structures table for the full list.
+
+7. **Cost and latency:** One answer costs about 44 input tokens and 42 output tokens (86 total), which I saw in the `uv run ask.py` output: `"input_tokens": 44, "output_tokens": 42, "total_tokens": 86`. The call took 2.23 seconds for that question. LangSmith records each call with its tokens and cost through the `@traceable` decorator (line 32 in `gemini_client.py`). The token counts come from `response.usage_metadata`, never estimated, so the cost tracking is accurate.
+
+8. **What I built and my workflow:** I followed the G.U.I.D.E. classroom workflow in `.kiro/steering/core-workflow-cr.md`: answered requirement questions, got requirements approved, wrote an execution plan, then a code generation plan, then 36 lines of code in `call_gemini()`. My commit is `b3204f2` "Module 1: the Gemini call". All my decisions are in `guide-docs/audit.md` with timestamps from `date -u`, so I can show exactly when each stage was approved. Kiro recommended option A for all four requirement questions (exponential backoff, short error message, return empty string for no text, duration includes retries), and I agreed with all of them because they matched the module prompt and the locked tests.
