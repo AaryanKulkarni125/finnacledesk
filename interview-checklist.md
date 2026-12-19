@@ -37,7 +37,7 @@ For each question, write two or three sentences in your own words, with one real
 
 1. **Architecture:** The chat page (at `ui/index.html`) sends messages to the server (`main.py` on port 8000), which calls `handle()` in `handler.py`. The handler calls `call_gemini()` in `gemini_client.py` to ask Gemini, then returns the reply with token counts and timing to show in the UI. I built the Gemini call; the desk structure around it was given. This separation means the AI call can be tested independently and swapped later (for example, to a different model) without touching the server or UI.
 
-2. (Module 2 will fill this in)
+2. **How we know the answer is right:** The desk searches the handbook with `search()` in `handbook_search.py`, which uses semantic similarity (Gemini embeddings and Chroma's cosine distance) to find the 5 closest rules. Each passage gets a score from 0 to 1 (line 51: `score = max(0.0, min(1.0, 1.0 - distance))`), and the handler shows this as confidence: "verified" if the best match is 0.7 or higher, "partial" if lower. When I asked "What is my meal limit?", the reply cited FIN-001 with score 0.71 (verified). The critical check is in `found_rule_ids()` (line 65-74): it extracts all rule IDs from Gemini's reply, but only returns those that were actually in the search results. When I asked about "rule FIN-099" (which doesn't exist), the reply correctly said it's not in the handbook, and no citation appeared—FIN-099 was filtered out because it wasn't in the passages. This prevents hallucinated sources from ever being shown to the finance team.
 
 3. (Modules 3a, 3b, 4, 5 will fill this in)
 
