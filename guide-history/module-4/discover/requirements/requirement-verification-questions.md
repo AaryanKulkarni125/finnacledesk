@@ -10,7 +10,7 @@ D. Other (please describe)
 
 **Recommended: A** — The docstring says "anything not clearly fine goes to manager_review" and an unknown grade isn't clearly fine.
 
-[Answer]: 
+[Answer]: Follow A
 
 ---
 
@@ -24,7 +24,7 @@ D. Other (please describe)
 
 **Recommended: A** — Collapsing spaces handles both "Cafe  Aroma" and "CAFE AROMA" as duplicates, which is the most practical interpretation.
 
-[Answer]: 
+[Answer]: Follow A
 
 ---
 
@@ -37,7 +37,7 @@ C. Other (please describe)
 
 **Recommended: A** — The docstring explicitly states "30 days passes, 31 fails" and the test `test_thirty_days_old_passes` confirms expense_date "2026-11-09" passes when today is "2026-12-09" (exactly 30 days).
 
-[Answer]: 
+[Answer]: Follow A
 
 ---
 
@@ -50,7 +50,7 @@ C. Other (please describe)
 
 **Recommended: A** — The test `test_a_duplicate_wins_over_the_deadline` shows decided_by is "FIN-008" when both rules fail, confirming duplicate (checked last) wins. The return type includes a "checks" list suggesting all checks are recorded.
 
-[Answer]: 
+[Answer]: Follow A 
 
 ---
 
@@ -77,7 +77,7 @@ D. Other (please describe)
 
 **Recommended: A** — The test `test_each_check_says_what_was_compared` verifies that `check["checked"]` exists and is non-empty. The examples match how `claim_decision.py` formats other checks.
 
-[Answer]: 
+[Answer]: Follow A
 
 ---
 
